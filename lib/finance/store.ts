@@ -87,7 +87,56 @@ export interface Settings {
   budgets: Record<string, number>;
   /** Lo que los números no dicen. Viaja con los datos al analizarlos. */
   profile: string;
+  /** La compra del departamento: cuánto hay que juntar y para cuándo. */
+  home: HomeGoal;
 }
+
+/** Un gasto del trámite de compra: se paga una vez, al cerrar. */
+export interface HomeCost {
+  id: string;
+  label: string;
+  amount: number;
+}
+
+export interface HomeGoal {
+  price: number;
+  down: number;
+  /** Mes en que quiere tener la plata junta, "AAAA-MM". */
+  target: string;
+  /** Tasa anual y plazo en años con los que se simula la cuota. */
+  rate: number;
+  years: number;
+  costs: HomeCost[];
+}
+
+/**
+ * Meta dictada el 6 de diciembre de 2026: departamento a fin de año con 50.000
+ * de entrada y 100.000 de deuda, "incluye igual los gastos administrativos que
+ * tocan". No dio la fecha exacta; dicho en diciembre, "fin de año" lo tomo
+ * como diciembre de 2027. Tasa y plazo son supuestos para simular la cuota, no
+ * una oferta de ningún banco.
+ *
+ * Los gastos son estimaciones mías para una compra de 150.000 con 100.000 de
+ * crédito en Quito, no cotizaciones: alcabala 1 % del precio; notaría y
+ * registro por las dos escrituras (compraventa e hipoteca); contribución Solca
+ * 0,5 % del crédito; avalúo y trámites del banco; abogado. Cada cifra se
+ * reemplaza por la real cuando haya proforma.
+ */
+export const DEFAULT_HOME: HomeGoal = {
+  price: 150000,
+  down: 50000,
+  target: "2027-12",
+  rate: 9,
+  years: 20,
+  costs: [
+    { id: "alcabala", label: "Alcabala (1 % del precio)", amount: 1500 },
+    { id: "notaria", label: "Notaría: compraventa e hipoteca", amount: 1000 },
+    { id: "registro", label: "Registro de la Propiedad", amount: 800 },
+    { id: "solca", label: "Contribución Solca (0,5 % del crédito)", amount: 500 },
+    { id: "avaluo", label: "Avalúo y trámites del banco", amount: 350 },
+    { id: "abogado", label: "Abogado y gestoría", amount: 1000 },
+  ],
+};
 
 export interface FinanceState {
   version: number;
@@ -99,7 +148,7 @@ export interface FinanceState {
   settings: Settings;
 }
 
-export const STATE_VERSION = 70;
+export const STATE_VERSION = 71;
 export const STATE_KEY = "mt_fin_state_v1";
 export const AUTH_KEY = "mt_fin_auth_v1";
 export const UNLOCK_KEY = "mt_fin_unlocked_v1"; // sessionStorage
@@ -438,6 +487,24 @@ const SEEDED_TXNS: (Txn & { sinceVersion: number })[] = [
       "Consumo de octubre de 2026, corte de inicios de noviembre: 3 157, PENDIENTE DE PAGO desde Pichincha (dictado el 6 nov). Es el corte más alto desde Orlando: 964 más que el de septiembre (2 193 ajustado) y mil por encima del estimado de 2 150. Cuando se pague, releer Pichincha; cuando llegue el detalle, ver qué lo subió.",
     excluded: false,
   },
+  {
+    // Cuarto estado de cuenta real, leído del PDF (corte 4 dic 2026, periodo
+    // 5 nov a 4 dic) y dictado el 6 de diciembre: "es lo que tengo que pagar
+    // por noviembre". Total a pagar 4 012,16 = consumos 3 938,56 + débitos
+    // 73,60 (renovación del plan de recompensas y asistencia, con IVA). Vence
+    // el 21 de diciembre y TODAVÍA NO ESTÁ PAGADO. El mismo estado confirma
+    // que el corte anterior (3 157,07) se pagó completo el 9 de noviembre.
+    id: "txn-2026-12-04-titanium",
+    sinceVersion: 71,
+    date: "2026-12-04T15:00:00-05:00",
+    amount: 4012.16,
+    kind: "expense",
+    category: "otros",
+    merchant: "Tarjeta Titanium: consumo del mes",
+    notes:
+      "Consumo de noviembre de 2026, corte del 4 de diciembre: 4 012,16, PENDIENTE DE PAGO, vence el 21 de diciembre. Es el corte más alto desde Orlando y lo explica un vuelo: United 1 103,88 más cuatro cargos de United por 129,96 (asientos o equipaje), 1 233,84 en viajes, el 31 % del consumo. Sin el vuelo queda en unos 2 780. Lo demás: restaurantes 622,59, supermercado 557,54, servicios 523,18 (Claude 320 más 48 de IVA), Hacienda El Porvenir 248,75, impuesto a la salida de divisas 88,71 y 73,60 de renovación anual de la tarjeta. Aparte y fuera de este total: DTF Phisique, 1 111 diferidos a 12 cuotas de 92,58 que empiezan a facturarse el 4 de febrero de 2027.",
+    excluded: false,
+  },
 ];
 
 /**
@@ -608,7 +675,11 @@ const SEEDED_ACCOUNTS: (Account & { sinceVersion: number })[] = [
   // sin que se anotara qué entró: cobros del exterior (Andrew y Helixona
   // pagan acá). Si uno de esos cobros fue una cuenta por cobrar, hay que
   // marcarla pagada; él no lo dijo.
-  { id: "wise", sinceVersion: 67, name: "Wise", kind: "bank", balance: 7215.48 },
+  // Dictado el 6 de diciembre: 14 227,64. Casi el doble que el 6 de
+  // noviembre (7 215,48): entraron unos 7 000 de cobros del exterior que no
+  // se anotaron uno por uno. Si alguno era una cuenta por cobrar del tablero
+  // (Andrew, Helixona, Cambridge), sigue marcada pendiente: él no lo dijo.
+  { id: "wise", sinceVersion: 71, name: "Wise", kind: "bank", balance: 14227.64 },
   // Los $2 000 eran el traslado, no el saldo: PayPal tenía más y quedó en
   // 4 500 - 2 000 = 2 500. Ese 2 500 era deducido, no dictado, y el saldo que
   // él reporta ahora lo confirma: 2 500 + los 500 devueltos dan justo 3 000.
@@ -636,7 +707,12 @@ const SEEDED_ACCOUNTS: (Account & { sinceVersion: number })[] = [
   // corte fue menor, o entró algo. El de 3 157 (consumo de octubre) todavía
   // no ha salido de acá: cuando lo pague, Pichincha queda en negativo salvo
   // que mueva plata desde ProCredit o Wise antes.
-  { id: "pichincha", sinceVersion: 68, name: "Pichincha", kind: "bank", balance: 2407 },
+  // Dictado el 6 de diciembre: "2147.84 + 800". Lo tomo como dos saldos de
+  // la misma cuenta, igual que el "1 800 + 4 000" de Wise en octubre: 2 947,84.
+  // Si los 800 son los de la cooperativa, están contados dos veces y hay que
+  // bajar esta cifra a 2 147,84. El corte de 4 012,16 sale de acá el 21 de
+  // diciembre y no alcanza: hay que mover plata antes desde ProCredit o Wise.
+  { id: "pichincha", sinceVersion: 71, name: "Pichincha", kind: "bank", balance: 2947.84 },
   // Saldo leído el 19 de agosto, con el arriendo de agosto ya pagado. De
   // acá sale el arriendo cada mes, así que nunca debe quedar por debajo de
   // una mensualidad ($571,50).
@@ -652,7 +728,9 @@ const SEEDED_ACCOUNTS: (Account & { sinceVersion: number })[] = [
   // Dictado el 6 de noviembre: 10 597,47. Prácticamente igual al 17 de
   // octubre (10 600): el arriendo de noviembre (571,50) no parece haber
   // salido todavía, o entró algo que lo compensó.
-  { id: "procredit", sinceVersion: 67, name: "ProCredit", kind: "bank", balance: 10597.47 },
+  // Dictado el 6 de diciembre: 9 681,15. Bajó 916 desde el 6 de noviembre,
+  // más o menos el arriendo de noviembre y parte del de diciembre.
+  { id: "procredit", sinceVersion: 71, name: "ProCredit", kind: "bank", balance: 9681.15 },
   // Ahorros a la Vista #2002084. El 1 de septiembre llegó a 13 525,59 con los
   // traslados desde ProCredit y Pichincha, y de ahí salió la precancelación
   // del quirografario en la primera semana de septiembre. Quedaron "como
@@ -825,6 +903,7 @@ export function seedState(): FinanceState {
       // 161,36 con la precancelación del quirografario.
       budgets: { hogar: 571.5, suscripciones: 200, financiero: 161.36 },
       profile: DEFAULT_PROFILE,
+      home: DEFAULT_HOME,
     },
   };
 }
@@ -1303,6 +1382,25 @@ function normalize(s: Partial<FinanceState> | null): FinanceState {
             )
           : base.settings.budgets,
       profile: str(s.settings?.profile, base.settings.profile),
+      // v71: la meta del departamento. Un tablero anterior no la trae y
+      // recibe la dictada; si ya la tiene, cada cifra es suya.
+      home:
+        s.settings?.home && typeof s.settings.home === "object"
+          ? {
+              price: num(s.settings.home.price, DEFAULT_HOME.price),
+              down: num(s.settings.home.down, DEFAULT_HOME.down),
+              target: /^\d{4}-\d{2}$/.test(String(s.settings.home.target))
+                ? String(s.settings.home.target)
+                : DEFAULT_HOME.target,
+              rate: num(s.settings.home.rate, DEFAULT_HOME.rate),
+              years: num(s.settings.home.years, DEFAULT_HOME.years),
+              costs: Array.isArray(s.settings.home.costs)
+                ? (s.settings.home.costs as HomeCost[])
+                    .filter((c) => c && typeof c.label === "string")
+                    .map((c) => ({ id: str(c.id) || uid(), label: c.label, amount: num(c.amount) }))
+                : DEFAULT_HOME.costs,
+            }
+          : DEFAULT_HOME,
     },
   };
 }

@@ -571,6 +571,12 @@ export function claudePrompt(
       ingresoMensualObjetivo: state.settings.monthlyIncomeGoal,
       tasaAhorroObjetivo: state.settings.savingsRateGoal,
       fondoEmergenciaObjetivo: state.settings.emergencyFundGoal,
+      departamento: {
+        precio: state.settings.home.price,
+        entrada: state.settings.home.down,
+        gastosDelTramiteEstimados: state.settings.home.costs.reduce((a, c) => a + c.amount, 0),
+        paraElMes: state.settings.home.target,
+      },
     },
     patrimonio: nw,
     gastoMensualDeReferencia: baseline,

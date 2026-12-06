@@ -21,6 +21,7 @@ import {
   type Commitment,
   type Debt,
   type FinanceState,
+  type HomeGoal,
   type Receivable,
 } from "@/lib/finance/store";
 
@@ -223,6 +224,143 @@ function NewRow({
         {"Agregar"}
       </button>
     </form>
+  );
+}
+
+/** Meses completos desde hoy hasta el mes meta, mínimo uno. */
+function monthsUntil(target: string): number {
+  const [y, mo] = target.split("-").map(Number);
+  const now = new Date();
+  return Math.max(1, (y - now.getFullYear()) * 12 + (mo - 1 - now.getMonth()));
+}
+
+/** Cuota fija de un crédito: capital, tasa anual en % y plazo en años. */
+function payment(principal: number, rate: number, years: number): number {
+  const n = Math.max(1, Math.round(years * 12));
+  const r = rate / 100 / 12;
+  if (principal <= 0) return 0;
+  return r === 0 ? principal / n : (principal * r) / (1 - Math.pow(1 + r, -n));
+}
+
+function Departamento({
+  home,
+  liquid,
+  emergency,
+  m,
+  set,
+}: {
+  home: HomeGoal;
+  liquid: number;
+  emergency: number;
+  m: (v: number) => string;
+  set: (fn: (h: HomeGoal) => HomeGoal) => void;
+}) {
+  const costs = home.costs.reduce((a, c) => a + c.amount, 0);
+  const need = home.down + costs;
+  // El fondo de emergencia no se toca: solo cuenta lo que hay por encima.
+  const have = Math.max(0, liquid - emergency);
+  const missing = Math.max(0, need - have);
+  const months = monthsUntil(home.target);
+  const pct = need > 0 ? Math.min(100, (have / need) * 100) : 0;
+  const loan = Math.max(0, home.price - home.down);
+  const fee = payment(loan, home.rate, home.years);
+  const line: React.CSSProperties = {
+    display: "flex",
+    justifyContent: "space-between",
+    gap: 12,
+    fontSize: 13.5,
+    color: INK,
+    fontVariantNumeric: "tabular-nums",
+  };
+  const field = (label: string, value: string | number, on: (v: string) => void, type = "text") => (
+    <label style={{ display: "grid", gap: 4, fontSize: 12, color: MUTED }}>
+      {label}
+      <input
+        key={String(value)}
+        type={type}
+        defaultValue={String(value)}
+        inputMode={type === "month" ? undefined : "decimal"}
+        onBlur={(e) => on(e.target.value)}
+        style={type === "month" ? inputStyle : numInput}
+      />
+    </label>
+  );
+  return (
+    <Panel
+      title={"Departamento"}
+      subtitle={"Entrada más los gastos del trámite, sin tocar el fondo de emergencia."}
+      total={m(need)}
+    >
+      <div style={{ display: "grid", gap: 16 }}>
+        <div>
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pct)}
+            aria-label={"Avance hacia la meta del departamento"}
+            style={{ height: 8, borderRadius: 99, background: "rgba(14,13,18,.07)", overflow: "hidden" }}
+          >
+            <div style={{ width: `${pct}%`, height: "100%", background: "#3c8f82" }} />
+          </div>
+          <p style={{ fontSize: 13.5, color: INK, margin: "10px 0 0", lineHeight: 1.55 }}>
+            {missing > 0 ? (
+              <>
+                <strong>{`Aparta ${m(missing / months)} al mes`}</strong>
+                {` durante ${months} ${months === 1 ? "mes" : "meses"} para llegar. Tienes ${m(have)} por encima del fondo de emergencia de ${m(emergency)} y faltan ${m(missing)}.`}
+              </>
+            ) : (
+              <strong>{`Ya está junta: tienes ${m(have)} por encima del fondo de emergencia.`}</strong>
+            )}
+          </p>
+        </div>
+
+        <div style={{ display: "grid", gap: 8 }}>
+          <div style={line}>
+            <span>{"Entrada"}</span>
+            <span>{m(home.down)}</span>
+          </div>
+          {home.costs.map((c) => (
+            <div key={c.id} style={{ ...line, alignItems: "center" }}>
+              <span style={{ color: MUTED }}>{c.label}</span>
+              <input
+                key={c.amount}
+                aria-label={c.label}
+                defaultValue={String(c.amount)}
+                inputMode="decimal"
+                onBlur={(e) =>
+                  set((h) => ({
+                    ...h,
+                    costs: h.costs.map((x) => (x.id === c.id ? { ...x, amount: toNum(e.target.value) } : x)),
+                  }))
+                }
+                style={{ ...numInput, width: 110 }}
+              />
+            </div>
+          ))}
+          <div style={{ ...line, borderTop: HAIRLINE, paddingTop: 8 }}>
+            <span>{"Gastos del trámite"}</span>
+            <span>{m(costs)}</span>
+          </div>
+          <p style={{ fontSize: 12, color: MUTED, margin: 0, lineHeight: 1.5 }}>
+            {"Los gastos son estimados, no cotizaciones. Cambia cada uno cuando tengas la proforma del banco y de la notaría."}
+          </p>
+        </div>
+
+        <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit,minmax(120px,1fr))" }}>
+          {field("Precio", home.price, (v) => set((h) => ({ ...h, price: toNum(v) })))}
+          {field("Entrada", home.down, (v) => set((h) => ({ ...h, down: toNum(v) })))}
+          {field("Para el mes", home.target, (v) => set((h) => (/^\d{4}-\d{2}$/.test(v) ? { ...h, target: v } : h)), "month")}
+          {field("Tasa anual %", home.rate, (v) => set((h) => ({ ...h, rate: toNum(v) })))}
+          {field("Plazo en años", home.years, (v) => set((h) => ({ ...h, years: toNum(v) || h.years })))}
+        </div>
+
+        <div style={{ background: "#f6f6f8", borderRadius: 12, padding: "13px 16px", fontSize: 13.5, color: INK, lineHeight: 1.55 }}>
+          <strong>{`Cuota simulada: ${m(fee)} al mes`}</strong>{" "}
+          {`por un crédito de ${m(loan)} al ${home.rate} % a ${home.years} años, sin seguros. La tasa es un supuesto hasta que un banco o el BIESS te dé la suya.`}
+        </div>
+      </div>
+    </Panel>
   );
 }
 
@@ -447,6 +585,16 @@ export function Patrimonio({
           {`Lo que aguanta tu efectivo gastando ${m(baseline)} al mes, si no entrara un solo cobro nuevo.`}
         </div>
       )}
+
+      <Departamento
+        home={state.settings.home}
+        liquid={nw.liquid}
+        emergency={state.settings.emergencyFundGoal}
+        m={m}
+        set={(fn) =>
+          update((s) => ({ ...s, settings: { ...s.settings, home: fn(s.settings.home) } }))
+        }
+      />
 
       <Panel
         title={"Cuentas"}
