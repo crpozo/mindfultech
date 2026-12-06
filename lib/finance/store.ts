@@ -148,7 +148,7 @@ export interface FinanceState {
   settings: Settings;
 }
 
-export const STATE_VERSION = 72;
+export const STATE_VERSION = 73;
 export const STATE_KEY = "mt_fin_state_v1";
 export const AUTH_KEY = "mt_fin_auth_v1";
 export const UNLOCK_KEY = "mt_fin_unlocked_v1"; // sessionStorage
@@ -526,11 +526,11 @@ const SEEDED_RECEIVABLES: (Receivable & { sinceVersion: number })[] = [
     // anuladas (900 del 20 oct, 1 300 y 400 del 4 nov): la deuda existe
     // pero sin factura vigente, hay que re-emitirlas para cobrar.
     id: "betan",
-    sinceVersion: 67,
+    sinceVersion: 73,
     client: "Martín Betancourt",
     amount: 2700,
-    status: "pending",
-    note: "Dictado el 6 nov 2026: \"como 1 300 + 400 + 1 000\" = $2 700, cifra aproximada. Las facturas 102 (900), 104 (1 300) y 105 (400) a su nombre están ANULADAS en el SRI: hay que emitirlas de nuevo antes de cobrar. Sin fecha comprometida.",
+    status: "paid",
+    note: "Cobrado: dictado el 6 dic 2026, \"Betan ya me pagó\". Sin fecha ni cuenta de destino. Antes: Dictado el 6 nov 2026: \"como 1 300 + 400 + 1 000\" = $2 700, cifra aproximada. Las facturas 102 (900), 104 (1 300) y 105 (400) a su nombre están ANULADAS en el SRI: hay que emitirlas de nuevo antes de cobrar. Sin fecha comprometida.",
   },
   {
     id: "andrew",
@@ -603,16 +603,6 @@ const SEEDED_RECEIVABLES: (Receivable & { sinceVersion: number })[] = [
     note: "Segundo mes seguido, misma dosis (~$3 800). FALTA EMITIR LA FACTURA al 28 ago 2026. Si el patrón se repite, se cobra a fin de septiembre; cada día que la factura se retrasa corre el cobro. Con este mes, Helixona queda confirmado como ingreso recurrente mensual, no como proyecto suelto.",
   },
   {
-    // Dictado el 17 de octubre. Andrew ya había saldado los dos pagos de
-    // agosto; esto es trabajo nuevo.
-    id: "andrew-3",
-    sinceVersion: 67,
-    client: "Andrew Sam Binno",
-    amount: 2500,
-    status: "pending",
-    note: "Dictado el 6 nov 2026: me debe $2 500 (el 17 oct eran $3 000; los ~500 de diferencia cuadran con la factura 101 de $494,93 del 12 oct, que habría llegado a Wise). Sin fecha de pago confirmada.",
-  },
-  {
     // Dictado el 6 de diciembre: "Helixona me debe 5,2k". Reemplaza a la
     // fila de octubre (4 000): no dijo qué meses cubre ni si los 4 000 ya
     // entraron en Wise, que subió unos 7 000 en el mes.
@@ -656,19 +646,19 @@ const SEEDED_RECEIVABLES: (Receivable & { sinceVersion: number })[] = [
     // en el tablero; no sé a qué proyecto corresponde ni si ya está
     // facturado (no hay factura a ese nombre en el SRI al 6 nov).
     id: "anto",
-    sinceVersion: 69,
+    sinceVersion: 73,
     client: "Anto",
     amount: 1800,
-    status: "pending",
-    note: "Dictado el 6 nov 2026: \"1 300 + 500\" = $1 800. Sin factura emitida a la vista y sin fecha de pago.",
+    status: "paid",
+    note: "Cobrado: dictado el 6 dic 2026, \"Anto sí ya me pagó\". Sin fecha ni cuenta de destino. Antes: Dictado el 6 nov 2026: \"1 300 + 500\" = $1 800. Sin factura emitida a la vista y sin fecha de pago.",
   },
   {
     id: "cambridge",
-    sinceVersion: 70,
+    sinceVersion: 73,
     client: "Cambridge",
     amount: 5000,
     status: "pending",
-    note: "Dictado el 17 oct 2026 y reconfirmado el 6 nov: me toca cobrar $5 000. Sin fecha de pago confirmada ni factura a la vista en el SRI.",
+    note: "Reconfirmado el 6 dic 2026: sigue sin cobrar. Dictado el 17 oct 2026 y reconfirmado el 6 nov: me toca cobrar $5 000. Sin fecha de pago confirmada ni factura a la vista en el SRI.",
   },
 ];
 
@@ -870,19 +860,6 @@ const SEEDED_COMMITMENTS: (Commitment & { sinceVersion: number })[] = [
     note: "$800 al mes, fijo y sin fecha de fin (dictado el 6 dic 2026). Empezó en octubre de 2026 como contrato hasta enero. Si factura con IVA (15 %), cada pago sube a $920.",
   },
   {
-    // Dictado el 6 de diciembre: "su cuenta de claude es igual de 100 al
-    // mes". En el estado de la Titanium de diciembre hay un cargo de
-    // Anthropic de 100 más 15 de IVA el 8 de noviembre que calza con esto: si
-    // se paga con esa tarjeta, ya viene dentro del consumo del mes y este
-    // compromiso lo cuenta dos veces. Falta que confirme con qué se paga.
-    id: "claude-rene",
-    sinceVersion: 72,
-    name: "Claude de René",
-    amount: 100,
-    category: "negocio",
-    note: "$100 al mes por la cuenta de Claude de René (dictado el 6 dic 2026). Con IVA de servicios digitales son $115. Si se cobra en la Titanium, ya está dentro del estado de cuenta: confirmar para no contarlo dos veces.",
-  },
-  {
     id: "empleada",
     sinceVersion: 72,
     name: "Empleada del hogar",
@@ -904,6 +881,11 @@ const RETIRED_COMMITMENTS: { id: string; sinceVersion: number }[] = [
   // salió "(11/12)" y julio "(FINAL)". El plan terminó, así que no hay cuota
   // futura que prorratear.
   { id: "gym", sinceVersion: 18 },
+  // Entró en v72 y duró un día: el Claude de René es el cargo de Anthropic de
+  // 100 (115 con IVA) que la Titanium trae el 8 de cada mes, confirmado el 6
+  // de diciembre. Ya viene dentro del estado de cuenta; como compromiso
+  // aparte se contaba dos veces.
+  { id: "claude-rene", sinceVersion: 73 },
 ];
 const seedCmt = ({ sinceVersion: _v, ...c }: Commitment & { sinceVersion: number }): Commitment => c;
 
@@ -929,7 +911,6 @@ export function seedState(): FinanceState {
     ],
     debts: SEEDED_DEBTS.map(seedDebt),
     receivables: [
-      { id: "betan", client: "Betan", amount: 400, status: "pending" },
       ...SEEDED_RECEIVABLES.map(seedRcv),
     ],
     commitments: SEEDED_COMMITMENTS.map(seedCmt),
@@ -1060,6 +1041,12 @@ function normalize(s: Partial<FinanceState> | null): FinanceState {
     // probable es que ya se cobró y la fila quedó vieja; él no dijo cuál de
     // las dos cosas, solo que salga. Se quita sin registrar ingreso.
     { id: "usfq-familias", sinceVersion: 70 },
+    // 6 dic 2026: "esto de Andrew 2.500 actualízalo a lo que te pasé". Lo que
+    // pasó ese día fue Helixona 5,2k, PARC 7,6k y Scott 600, sin Andrew: lo
+    // leo como que esa lista manda y la fila vieja de Andrew ya no va. No
+    // dijo si la cobró (Wise subió unos 7 000 en el mes) o si PARC es el
+    // mismo cliente; se quita sin registrar ingreso.
+    { id: "andrew-3", sinceVersion: 73 },
   ];
   if (Array.isArray(s.receivables)) {
     const drop = new Set(
