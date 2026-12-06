@@ -148,7 +148,7 @@ export interface FinanceState {
   settings: Settings;
 }
 
-export const STATE_VERSION = 71;
+export const STATE_VERSION = 72;
 export const STATE_KEY = "mt_fin_state_v1";
 export const AUTH_KEY = "mt_fin_auth_v1";
 export const UNLOCK_KEY = "mt_fin_unlocked_v1"; // sessionStorage
@@ -613,12 +613,32 @@ const SEEDED_RECEIVABLES: (Receivable & { sinceVersion: number })[] = [
     note: "Dictado el 6 nov 2026: me debe $2 500 (el 17 oct eran $3 000; los ~500 de diferencia cuadran con la factura 101 de $494,93 del 12 oct, que habría llegado a Wise). Sin fecha de pago confirmada.",
   },
   {
+    // Dictado el 6 de diciembre: "Helixona me debe 5,2k". Reemplaza a la
+    // fila de octubre (4 000): no dijo qué meses cubre ni si los 4 000 ya
+    // entraron en Wise, que subió unos 7 000 en el mes.
     id: "helixona-oct",
-    sinceVersion: 67,
-    client: "Helixona · octubre",
-    amount: 4000,
+    sinceVersion: 72,
+    client: "Helixona",
+    amount: 5200,
     status: "pending",
-    note: "Reconfirmado el 6 nov 2026: \"Helixona me debe 4k\". La factura 100 del 12 oct es por $3 808,53; si eso es lo que llega, se cierra por ese valor. Ya pasó el fin de octubre que se esperaba: primera vez que se atrasa.",
+    note: "Dictado el 6 dic 2026: Helixona debe 5,2k en total. Sin desglose por mes ni fecha de pago.",
+  },
+  {
+    id: "parc",
+    sinceVersion: 72,
+    client: "PARC",
+    amount: 7600,
+    status: "pending",
+    note: "Dictado el 6 dic 2026: PARC debe 7,6k. Sin fecha de pago ni factura a la vista.",
+  },
+  {
+    // Otro cobro de Scott, distinto de los 500 que pagó el 25 de agosto.
+    id: "scott-dic",
+    sinceVersion: 72,
+    client: "Scott",
+    amount: 600,
+    status: "pending",
+    note: "Dictado el 6 dic 2026: Scott debe 600.",
   },
   {
     id: "otros-oct",
@@ -687,7 +707,8 @@ const SEEDED_ACCOUNTS: (Account & { sinceVersion: number })[] = [
   // vaciada: los 3 500 pasaron a Pichincha, rumbo a la cooperativa
   // Dictado el 17 de octubre: 680.
   // Dictado el 6 de noviembre: 682. Sin movimiento real.
-  { id: "paypal", sinceVersion: 67, name: "PayPal", kind: "bank", balance: 682 },
+  // Dictado el 6 de diciembre: 682, igual que hace un mes.
+  { id: "paypal", sinceVersion: 72, name: "PayPal", kind: "bank", balance: 682 },
   // Saldo dictado el 12 de agosto. Reemplaza al 2 381,33, que era deducido
   // (2 500 menos los 118,67 con que cerró el estado de cuenta): entre medio
   // hubo gasto corriente que no está anotado movimiento por movimiento.
@@ -838,15 +859,36 @@ const SEEDED_COMMITMENTS: (Commitment & { sinceVersion: number })[] = [
     note: "Son $326 por sesión y se repite cada 7 meses; acá va prorrateado a $46,57/mes. El pago del 13 ago 2026 queda registrado como movimiento excluido para no contarlo dos veces. Anual: $559.",
   },
   {
-    // Contratado en octubre de 2026, dictado el 17 de octubre. Temporal: va
-    // hasta enero de 2027, son cuatro pagos (oct, nov, dic, ene) y $3 200 en
-    // total. Al terminar se retira con RETIRED_COMMITMENTS.
+    // Contratado en octubre de 2026 como temporal hasta enero de 2027. El 6
+    // de diciembre lo dictó como fijo: "a René tengo que pagarle a mi
+    // empleado 800 siempre cada mes". Ya no tiene fecha de fin.
     id: "programador",
-    sinceVersion: 67,
-    name: "Programador",
+    sinceVersion: 72,
+    name: "René (programador)",
     amount: 800,
     category: "negocio",
-    note: "$800 al mes sin IVA. Dictado el 17 oct 2026 como octubre a enero de 2027 ($3 200); el 6 nov lo repitió como \"cada mes\" sin fecha de fin, así que se queda abierto hasta que diga que terminó. Si factura con IVA (15 %), cada pago sube a $920.",
+    note: "$800 al mes, fijo y sin fecha de fin (dictado el 6 dic 2026). Empezó en octubre de 2026 como contrato hasta enero. Si factura con IVA (15 %), cada pago sube a $920.",
+  },
+  {
+    // Dictado el 6 de diciembre: "su cuenta de claude es igual de 100 al
+    // mes". En el estado de la Titanium de diciembre hay un cargo de
+    // Anthropic de 100 más 15 de IVA el 8 de noviembre que calza con esto: si
+    // se paga con esa tarjeta, ya viene dentro del consumo del mes y este
+    // compromiso lo cuenta dos veces. Falta que confirme con qué se paga.
+    id: "claude-rene",
+    sinceVersion: 72,
+    name: "Claude de René",
+    amount: 100,
+    category: "negocio",
+    note: "$100 al mes por la cuenta de Claude de René (dictado el 6 dic 2026). Con IVA de servicios digitales son $115. Si se cobra en la Titanium, ya está dentro del estado de cuenta: confirmar para no contarlo dos veces.",
+  },
+  {
+    id: "empleada",
+    sinceVersion: 72,
+    name: "Empleada del hogar",
+    amount: 150,
+    category: "hogar",
+    note: "Unos $150 al mes, cifra redonda dictada el 6 dic 2026.",
   },
   COWORKING_COMMITMENT,
 ];
