@@ -148,7 +148,7 @@ export interface FinanceState {
   settings: Settings;
 }
 
-export const STATE_VERSION = 74;
+export const STATE_VERSION = 75;
 export const STATE_KEY = "mt_fin_state_v1";
 export const AUTH_KEY = "mt_fin_auth_v1";
 export const UNLOCK_KEY = "mt_fin_unlocked_v1"; // sessionStorage
@@ -611,11 +611,11 @@ const SEEDED_RECEIVABLES: (Receivable & { sinceVersion: number })[] = [
     // fila de octubre (4 000): no dijo qué meses cubre ni si los 4 000 ya
     // entraron en Wise, que subió unos 7 000 en el mes.
     id: "helixona-oct",
-    sinceVersion: 72,
+    sinceVersion: 75,
     client: "Helixona",
     amount: 5200,
     status: "pending",
-    note: "Dictado el 6 dic 2026: Helixona debe 5,2k en total. Sin desglose por mes ni fecha de pago.",
+    note: "Dictado el 6 dic 2026: Helixona debe 5,2k en total, y eso YA INCLUYE el reembolso del vuelo de United (1 233,84, pagado con la Titanium en noviembre). O sea unos 3 966 de honorarios más el vuelo. Sin fecha de pago.",
   },
   {
     id: "parc",
