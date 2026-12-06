@@ -148,7 +148,7 @@ export interface FinanceState {
   settings: Settings;
 }
 
-export const STATE_VERSION = 73;
+export const STATE_VERSION = 74;
 export const STATE_KEY = "mt_fin_state_v1";
 export const AUTH_KEY = "mt_fin_auth_v1";
 export const UNLOCK_KEY = "mt_fin_unlocked_v1"; // sessionStorage
@@ -497,12 +497,16 @@ const SEEDED_TXNS: (Txn & { sinceVersion: number })[] = [
     id: "txn-2026-12-04-titanium",
     sinceVersion: 71,
     date: "2026-12-04T15:00:00-05:00",
-    amount: 4012.16,
+    // v74: entra neto del vuelo. "4.012 subió porque Helixona me paga el
+    // vuelo allá" (6 dic): los 1 233,84 de United son un adelanto que
+    // Helixona devuelve, igual que el corte de septiembre entró neto de lo
+    // que ya vivía aparte.
+    amount: 2778.32,
     kind: "expense",
     category: "otros",
     merchant: "Tarjeta Titanium: consumo del mes",
     notes:
-      "Consumo de noviembre de 2026, corte del 4 de diciembre: 4 012,16, PENDIENTE DE PAGO, vence el 21 de diciembre. Es el corte más alto desde Orlando y lo explica un vuelo: United 1 103,88 más cuatro cargos de United por 129,96 (asientos o equipaje), 1 233,84 en viajes, el 31 % del consumo. Sin el vuelo queda en unos 2 780. Lo demás: restaurantes 622,59, supermercado 557,54, servicios 523,18 (Claude 320 más 48 de IVA), Hacienda El Porvenir 248,75, impuesto a la salida de divisas 88,71 y 73,60 de renovación anual de la tarjeta. Aparte y fuera de este total: DTF Phisique, 1 111 diferidos a 12 cuotas de 92,58 que empiezan a facturarse el 4 de febrero de 2027.",
+      "Consumo de noviembre de 2026, corte del 4 de diciembre. A la tarjeta hay que pagarle 4 012,16 antes del 21 de diciembre, TODAVÍA PENDIENTE; acá entra como 2 778,32 porque 1 233,84 son el vuelo de United a Helixona (pasaje 1 103,88 más cuatro cargos por 129,96), que Helixona reembolsa (dictado el 6 dic): es plata adelantada, no gasto. Los 2 778,32 propios: restaurantes 622,59, supermercado 557,54, servicios 523,18 (Claude 320 más 48 de IVA, incluida la cuenta de René), Hacienda El Porvenir 248,75, impuesto a la salida de divisas 88,71 y 73,60 de renovación anual de la tarjeta. Aparte y fuera de este total: DTF Phisique, 1 111 diferidos a 12 cuotas de 92,58 desde el 4 de febrero de 2027.",
     excluded: false,
   },
 ];
@@ -1281,6 +1285,21 @@ function normalize(s: Partial<FinanceState> | null): FinanceState {
       ...s,
       transactions: s.transactions.map((t) =>
         t && t.id === "txn-2026-08-13-botox" && !t.excluded ? { ...t, excluded: true } : t
+      ),
+    };
+  }
+
+  // El corte de diciembre se publicó en v71 por el total (4 012,16) antes de
+  // saber que el vuelo lo reembolsa Helixona. Solo se reescribe si sigue en
+  // esa cifra: si él ya la ajustó a mano, es suya.
+  if (from < 74 && Array.isArray(s.transactions)) {
+    const fixed = SEEDED_TXNS.find((t) => t.id === "txn-2026-12-04-titanium");
+    s = {
+      ...s,
+      transactions: s.transactions.map((t) =>
+        fixed && t && t.id === fixed.id && t.amount === 4012.16
+          ? { ...t, amount: fixed.amount, notes: fixed.notes }
+          : t
       ),
     };
   }
