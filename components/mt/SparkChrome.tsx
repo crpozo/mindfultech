@@ -239,13 +239,21 @@ export function SparkPage({ active, over = true, children }: { active?: string; 
         <Link href="/" className={s.logo} aria-label="MindfulTech">
           <img src="/brand/logo.webp" alt="MindfulTech" width={220} height={71} />
           {xmas && (
-            <svg className={s.hat} viewBox="0 0 62 54" aria-hidden="true">
-              <path d="M9 38C9 21 21 7 36 6c11-1 19 8 19 22v8c-3-7-7-12-13-14 2 5 3 10 3 16Z" fill="#d6372f" />
-              <path d="M42 22c2 5 3 10 3 16h-7c1-6 2-11 4-16Z" fill="#b52a24" />
-              <rect x="4" y="35" width="46" height="12" rx="6" fill="#fff" stroke="#d5dbd9" />
-              <path d="M55 33v3" stroke="#c4901a" strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="55" cy="41.5" r="5.5" fill="#f4c531" stroke="#c4901a" strokeWidth="1.2" />
-              <circle cx="55" cy="43.6" r="1.3" fill="#8a6410" />
+            <svg className={s.hat} viewBox="0 0 84 64" aria-hidden="true">
+              <path d="M74 48C74 27 63 12 46 11 29 10 15 17 9 33c7-5 14-6 20-4-4 5-6 12-7 19Z" fill="#d6372f" />
+              <path d="M29 29c-4 5-6 12-7 19h9c0-7 2-13 5-17-2-1-4-2-7-2Z" fill="#b52a24" />
+              <g fill="#fff" stroke="#d5dbd9" strokeWidth="1.2">
+                <circle cx="22" cy="49" r="7" />
+                <circle cx="33" cy="47" r="7.5" />
+                <circle cx="45" cy="46.5" r="7.5" />
+                <circle cx="57" cy="47" r="7.5" />
+                <circle cx="68" cy="48" r="7.5" />
+                <circle cx="76" cy="50" r="6.5" />
+              </g>
+              <rect x="18" y="44" width="62" height="12" rx="6" fill="#fff" />
+              <path d="M17.5 55.6a7 7 0 0 0 4.5.4h54a6.5 6.5 0 0 0 4-1" fill="none" stroke="#d5dbd9" strokeWidth="1.2" />
+              <circle cx="9" cy="38" r="6" fill="#f4c531" stroke="#c4901a" strokeWidth="1.3" />
+              <circle cx="9" cy="40.4" r="1.5" fill="#8a6410" />
             </svg>
           )}
         </Link>

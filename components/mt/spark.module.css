@@ -3799,10 +3799,10 @@
 }
 .hat {
   position: absolute;
-  left: 9%;
-  top: -24%;
-  width: 26%;
+  left: -7%;
+  top: -27%;
+  width: 31%;
   height: auto;
-  transform: rotate(14deg);
+  transform: rotate(-16deg);
   pointer-events: none;
 }
