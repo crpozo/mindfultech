@@ -223,6 +223,10 @@ export function SparkPage({ active, over = true, children }: { active?: string; 
   const es = lang === "es";
   const [open, setOpen] = React.useState(false);
   const [stuck, setStuck] = React.useState(false);
+  // Gorro de Navidad sobre el logo, solo en diciembre. Se decide en el
+  // navegador porque el sitio es estático: en enero desaparece solo.
+  const [xmas, setXmas] = React.useState(false);
+  React.useEffect(() => setXmas(new Date().getMonth() === 11), []);
   React.useEffect(() => {
     const on = () => setStuck(window.scrollY > 8);
     on();
@@ -234,6 +238,13 @@ export function SparkPage({ active, over = true, children }: { active?: string; 
       <header className={`${s.heroWrap} ${s.header}`}>
         <Link href="/" className={s.logo} aria-label="MindfulTech">
           <img src="/brand/logo.webp" alt="MindfulTech" width={220} height={71} />
+          {xmas && (
+            <svg className={s.hat} viewBox="0 0 50 40" aria-hidden="true">
+              <path d="M8 29C10 15 20 6 30 5c8 1 14 7 15 17-3-4-7-7-11-7 2 5 3 9 3 14Z" fill="#d6372f" />
+              <rect x="4" y="26.5" width="35" height="9" rx="4.5" fill="#fff" stroke="#d5dbd9" />
+              <circle cx="45" cy="24" r="4.2" fill="#fff" stroke="#d5dbd9" />
+            </svg>
+          )}
         </Link>
         <nav id="sp-nav" className={s.nav} data-open={open} aria-label={es ? "Principal" : "Main"}>
           <Link href="/" aria-current={active === "home" ? "page" : undefined}>{es ? "Inicio" : "Home"}</Link>

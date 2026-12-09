@@ -225,7 +225,7 @@
   position: relative;
   border-radius: var(--r-card);
   overflow: hidden;
-  background: var(--night) url("/mt/promo-poster.webp") center / cover no-repeat;
+  background: var(--night) url("/mt/holiday-poster.webp") center / cover no-repeat;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
 }
 .heroMedia > img,
@@ -3791,4 +3791,18 @@
 /* Menu links that jump to a block of the home: stop below the sticky header. */
 .page section[id] {
   scroll-margin-top: 4.5rem;
+}
+
+/* December: a Santa hat perched on the corner of the logo mark. */
+.logo {
+  position: relative;
+}
+.hat {
+  position: absolute;
+  left: 13%;
+  top: -14%;
+  width: 21%;
+  height: auto;
+  transform: rotate(16deg);
+  pointer-events: none;
 }

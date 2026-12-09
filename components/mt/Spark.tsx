@@ -97,9 +97,9 @@ const CASES: { id: string; client: string; where: Bi; title: Bi; text?: Bi }[] =
 ];
 
 const FILM = {
-  src: "/mt/promo.mp4",
-  poster: "/mt/promo-poster.webp",
-  alt: { en: "MindfulTech film: a person hands her messages, billing and reports to AI agents", es: "Video de MindfulTech: una persona delega sus mensajes, cobros y reportes a agentes de IA" } as Bi,
+  src: "/mt/holiday.mp4",
+  poster: "/mt/holiday-poster.webp",
+  alt: { en: "MindfulTech holiday film: small elves keep an office running overnight, as AI agents that never clock out", es: "Video navideño de MindfulTech: unos duendes mantienen la oficina trabajando de noche, como agentes de IA que nunca marcan salida" } as Bi,
 };
 
 /* Where the work is. Quito is home; every other pin is a client location.
@@ -261,8 +261,8 @@ export function SparkHome() {
         </section>
 
         <dialog ref={dialog} className={s.film} onClose={closeFilm} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-label={es ? "Video de MindfulTech" : "MindfulTech film"}>
-          <video ref={film} controls playsInline preload="none" poster="/mt/promo-poster.webp">
-            <source src="/mt/promo.mp4" type="video/mp4" />
+          <video ref={film} controls playsInline preload="none" poster="/mt/holiday-poster.webp">
+            <source src="/mt/holiday.mp4" type="video/mp4" />
           </video>
           <form method="dialog">
             <button type="submit" className={`${s.pill} ${s.pillWhite} ${s.pillSmall}`}>{es ? "Cerrar video" : "Close film"}</button>
