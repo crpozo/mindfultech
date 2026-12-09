@@ -331,7 +331,7 @@ export function SpCompany() {
 
       <section className={`${s.wrap} ${s.section} ${s.member}`}>
         <div className={s.portrait}>
-          <img src="/mt/carlos-pozo.webp" alt="Carlos Pozo" width={1200} height={1200} loading="lazy" />
+          <img src="/mt/carlos-pozo-2.webp" alt="Carlos Pozo" width={1200} height={1200} loading="lazy" />
         </div>
         <div>
           <h2 className={s.h2}>Carlos Pozo</h2>
