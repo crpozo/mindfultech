@@ -239,10 +239,13 @@ export function SparkPage({ active, over = true, children }: { active?: string; 
         <Link href="/" className={s.logo} aria-label="MindfulTech">
           <img src="/brand/logo.webp" alt="MindfulTech" width={220} height={71} />
           {xmas && (
-            <svg className={s.hat} viewBox="0 0 50 40" aria-hidden="true">
-              <path d="M8 29C10 15 20 6 30 5c8 1 14 7 15 17-3-4-7-7-11-7 2 5 3 9 3 14Z" fill="#d6372f" />
-              <rect x="4" y="26.5" width="35" height="9" rx="4.5" fill="#fff" stroke="#d5dbd9" />
-              <circle cx="45" cy="24" r="4.2" fill="#fff" stroke="#d5dbd9" />
+            <svg className={s.hat} viewBox="0 0 62 54" aria-hidden="true">
+              <path d="M9 38C9 21 21 7 36 6c11-1 19 8 19 22v8c-3-7-7-12-13-14 2 5 3 10 3 16Z" fill="#d6372f" />
+              <path d="M42 22c2 5 3 10 3 16h-7c1-6 2-11 4-16Z" fill="#b52a24" />
+              <rect x="4" y="35" width="46" height="12" rx="6" fill="#fff" stroke="#d5dbd9" />
+              <path d="M55 33v3" stroke="#c4901a" strokeWidth="1.6" strokeLinecap="round" />
+              <circle cx="55" cy="41.5" r="5.5" fill="#f4c531" stroke="#c4901a" strokeWidth="1.2" />
+              <circle cx="55" cy="43.6" r="1.3" fill="#8a6410" />
             </svg>
           )}
         </Link>
