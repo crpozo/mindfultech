@@ -148,7 +148,7 @@ export interface FinanceState {
   settings: Settings;
 }
 
-export const STATE_VERSION = 76;
+export const STATE_VERSION = 77;
 export const STATE_KEY = "mt_fin_state_v1";
 export const AUTH_KEY = "mt_fin_auth_v1";
 export const UNLOCK_KEY = "mt_fin_unlocked_v1"; // sessionStorage
@@ -506,7 +506,7 @@ const SEEDED_TXNS: (Txn & { sinceVersion: number })[] = [
     category: "otros",
     merchant: "Tarjeta Titanium: consumo del mes",
     notes:
-      "Consumo de noviembre de 2026, corte del 4 de diciembre. A la tarjeta hay que pagarle 4 012,16 antes del 21 de diciembre, TODAVÍA PENDIENTE; acá entra como 2 778,32 porque 1 233,84 son el vuelo de United a Helixona (pasaje 1 103,88 más cuatro cargos por 129,96), que Helixona reembolsa (dictado el 6 dic): es plata adelantada, no gasto. Los 2 778,32 propios: restaurantes 622,59, supermercado 557,54, servicios 523,18 (Claude 320 más 48 de IVA, incluida la cuenta de René), Hacienda El Porvenir 248,75, impuesto a la salida de divisas 88,71 y 73,60 de renovación anual de la tarjeta. Aparte y fuera de este total: DTF Phisique, 1 111 diferidos a 12 cuotas de 92,58 desde el 4 de febrero de 2027.",
+      "Consumo de noviembre de 2026, corte del 4 de diciembre. A la tarjeta se le pagaron los 4 012,16 el 8 de diciembre desde Pichincha (reporte de Diners del 13 dic), YA PAGADO; acá entra como 2 778,32 porque 1 233,84 son el vuelo de United a Helixona (pasaje 1 103,88 más cuatro cargos por 129,96), que Helixona reembolsa (dictado el 6 dic): es plata adelantada, no gasto. Los 2 778,32 propios: restaurantes 622,59, supermercado 557,54, servicios 523,18 (Claude 320 más 48 de IVA, incluida la cuenta de René), Hacienda El Porvenir 248,75, impuesto a la salida de divisas 88,71 y 73,60 de renovación anual de la tarjeta. Aparte y fuera de este total: DTF Phisique, 1 111 diferidos a 12 cuotas de 92,58 desde el 4 de febrero de 2027.",
     excluded: false,
   },
 ];
@@ -727,7 +727,12 @@ const SEEDED_ACCOUNTS: (Account & { sinceVersion: number })[] = [
   // Si los 800 son los de la cooperativa, están contados dos veces y hay que
   // bajar esta cifra a 2 147,84. El corte de 4 012,16 sale de acá el 21 de
   // diciembre y no alcanza: hay que mover plata antes desde ProCredit o Wise.
-  { id: "pichincha", sinceVersion: 71, name: "Pichincha", kind: "bank", balance: 2947.84 },
+  // v77: el 8 dic 2026 pagó de acá los 4 012,16 de la Titanium ("la del
+  // Pichincha y moví dinero de ProCredit a Pichincha", 13 dic). No dijo cuánto
+  // movió, así que el reparto es estimado: se asume el faltante justo
+  // (1 064,32) y esta cuenta queda en 0. La suma de las dos cuentas sí es
+  // exacta: 2 947,84 + 9 681,15 - 4 012,16 = 8 616,83. Falta el saldo real.
+  { id: "pichincha", sinceVersion: 77, name: "Pichincha", kind: "bank", balance: 0 },
   // Saldo leído el 19 de agosto, con el arriendo de agosto ya pagado. De
   // acá sale el arriendo cada mes, así que nunca debe quedar por debajo de
   // una mensualidad ($571,50).
@@ -745,7 +750,9 @@ const SEEDED_ACCOUNTS: (Account & { sinceVersion: number })[] = [
   // salido todavía, o entró algo que lo compensó.
   // Dictado el 6 de diciembre: 9 681,15. Bajó 916 desde el 6 de noviembre,
   // más o menos el arriendo de noviembre y parte del de diciembre.
-  { id: "procredit", sinceVersion: 71, name: "ProCredit", kind: "bank", balance: 9681.15 },
+  // v77: 9 681,15 menos lo movido a Pichincha para pagar la Titanium el 8 dic.
+  // Monto del traslado estimado en 1 064,32 (ver Pichincha).
+  { id: "procredit", sinceVersion: 77, name: "ProCredit", kind: "bank", balance: 8616.83 },
   // Ahorros a la Vista #2002084. El 1 de septiembre llegó a 13 525,59 con los
   // traslados desde ProCredit y Pichincha, y de ahí salió la precancelación
   // del quirografario en la primera semana de septiembre. Quedaron "como
@@ -876,11 +883,11 @@ const SEEDED_COMMITMENTS: (Commitment & { sinceVersion: number })[] = [
     // 2026 sale "DTF PHISIQUE 1.111,00, 12 cuotas, facturación 04/02, 92,58".
     // Id nuevo porque "gym" quedó retirado en v18 con el plan anterior.
     id: "gym-2027",
-    sinceVersion: 76,
+    sinceVersion: 77,
     name: "Gimnasio (Phisique)",
-    amount: 92.58,
+    amount: 92.62,
     category: "salud",
-    note: "Plan anual de $1 111 diferido en la Titanium a 12 cuotas de $92,58. La primera se factura el 4 de febrero de 2027 y la última en enero de 2028; diciembre y enero todavía no se cobran. Recordado por él el 13 dic 2026: \"estoy pagando el gym por meses\".",
+    note: "Plan anual de $1 111 diferido en la Titanium a 12 cuotas de $92,62. El reporte de Diners del 13 dic 2026 ya muestra la primera cuota dentro del periodo que corta el 4 de enero de 2027 (saldo diferido $1 018,38), así que se paga desde enero y termina en diciembre de 2027. El estado de cuenta decía $92,58 desde febrero.",
   },
   COWORKING_COMMITMENT,
 ];
@@ -1310,6 +1317,20 @@ function normalize(s: Partial<FinanceState> | null): FinanceState {
       transactions: s.transactions.map((t) =>
         fixed && t && t.id === fixed.id && t.amount === 4012.16
           ? { ...t, amount: fixed.amount, notes: fixed.notes }
+          : t
+      ),
+    };
+  }
+
+  // v77: el corte de diciembre ya se pagó (8 dic). Solo cambia la nota, y
+  // solo si sigue diciendo que estaba pendiente.
+  if (from < 77 && Array.isArray(s.transactions)) {
+    const fixed = SEEDED_TXNS.find((t) => t.id === "txn-2026-12-04-titanium");
+    s = {
+      ...s,
+      transactions: s.transactions.map((t) =>
+        fixed && t && t.id === fixed.id && typeof t.notes === "string" && t.notes.includes("TODAVÍA PENDIENTE")
+          ? { ...t, notes: fixed.notes }
           : t
       ),
     };
