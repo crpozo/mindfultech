@@ -148,7 +148,7 @@ export interface FinanceState {
   settings: Settings;
 }
 
-export const STATE_VERSION = 75;
+export const STATE_VERSION = 76;
 export const STATE_KEY = "mt_fin_state_v1";
 export const AUTH_KEY = "mt_fin_auth_v1";
 export const UNLOCK_KEY = "mt_fin_unlocked_v1"; // sessionStorage
@@ -870,6 +870,17 @@ const SEEDED_COMMITMENTS: (Commitment & { sinceVersion: number })[] = [
     amount: 150,
     category: "hogar",
     note: "Unos $150 al mes, cifra redonda dictada el 6 dic 2026.",
+  },
+  {
+    // Renovación del plan de Phisique: en el estado de la Titanium del 4 dic
+    // 2026 sale "DTF PHISIQUE 1.111,00, 12 cuotas, facturación 04/02, 92,58".
+    // Id nuevo porque "gym" quedó retirado en v18 con el plan anterior.
+    id: "gym-2027",
+    sinceVersion: 76,
+    name: "Gimnasio (Phisique)",
+    amount: 92.58,
+    category: "salud",
+    note: "Plan anual de $1 111 diferido en la Titanium a 12 cuotas de $92,58. La primera se factura el 4 de febrero de 2027 y la última en enero de 2028; diciembre y enero todavía no se cobran. Recordado por él el 13 dic 2026: \"estoy pagando el gym por meses\".",
   },
   COWORKING_COMMITMENT,
 ];
